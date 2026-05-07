@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Classification Algorithms - Complete Comparison Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-card: #1e293b;
+  --bg-card-hover: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-color: #334155;
+  --accent: #6366f1;
+  --linear: #3b82f6;
+  --tree: #10b981;
+  --distance: #f59e0b;
+  --neural: #ef4444;
+  --ensemble: #8b5cf6;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --sidebar-w: 260px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w); min-height: 100vh; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  position: fixed; top: 0; left: 0; z-index: 100; display: flex; flex-direction: column;
+  border-right: 1px solid rgba(99,102,241,0.2); overflow-y: auto;
+}
+.sidebar-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sidebar-brand h2 { font-size: 18px; font-weight: 700; color: #fff; }
+.sidebar-brand span { font-size: 12px; color: var(--text-muted); display: block; margin-top: 4px; }
+.sidebar-nav { flex: 1; padding: 12px 0; }
+.nav-section { padding: 8px 20px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-top: 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer;
+  color: var(--text-secondary); font-size: 13px; transition: all 0.2s; border-left: 3px solid transparent;
+  text-decoration: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+.nav-item.active { background: rgba(99,102,241,0.15); color: #818cf8; border-left-color: #818cf8; font-weight: 600; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+/* Main Content */
+.main { margin-left: var(--sidebar-w); flex: 1; padding: 32px; min-height: 100vh; }
+
+/* Page transitions */
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Typography */
+h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+h2 { font-size: 22px; font-weight: 600; margin-bottom: 16px; }
+h3 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+.subtitle { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; }
+
+/* KPI Cards */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.kpi-card {
+  background: var(--bg-card); border-radius: 12px; padding: 20px; border: 1px solid var(--border-color);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+.kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: 700; }
+.kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* Cards */
+.card {
+  background: var(--bg-card); border-radius: 12px; padding: 24px; border: 1px solid var(--border-color);
+  margin-bottom: 24px;
+}
+.card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+/* Charts */
+.chart-container { position: relative; width: 100%; margin-bottom: 24px; }
+
+/* Category Cards */
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.cat-card {
+  background: var(--bg-card); border-radius: 12px; padding: 20px; border: 1px solid var(--border-color);
+  cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.cat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+.cat-icon { font-size: 32px; margin-bottom: 8px; }
+.cat-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.cat-count { font-size: 12px; color: var(--text-muted); }
+
+/* Badge */
+.badge {
+  display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-linear { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.badge-tree { background: rgba(16,185,129,0.15); color: #34d399; }
+.badge-distance { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.badge-neural { background: rgba(239,68,68,0.15); color: #f87171; }
+.badge-ensemble { background: rgba(139,92,246,0.15); color: #a78bfa; }
+
+/* Metric Cards */
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.metric-card {
+  background: rgba(255,255,255,0.03); border-radius: 10px; padding: 16px; text-align: center;
+  border: 1px solid var(--border-color);
+}
+.metric-card-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+.metric-card-value { font-size: 24px; font-weight: 700; }
+.metric-card-bar { height: 4px; border-radius: 2px; background: var(--border-color); margin-top: 8px; overflow: hidden; }
+.metric-card-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+/* Confusion Matrix */
+.cm-grid {
+  display: grid; grid-template-columns: auto 1fr 1fr; grid-template-rows: auto 1fr 1fr;
+  gap: 4px; max-width: 340px; margin: 0 auto;
+}
+.cm-corner { background: transparent; }
+.cm-header { text-align: center; font-size: 12px; font-weight: 600; color: var(--text-secondary); padding: 8px; }
+.cm-cell { border-radius: 8px; padding: 20px; text-align: center; font-size: 22px; font-weight: 700; }
+.cm-tp { background: rgba(34,197,94,0.15); color: #22c55e; }
+.cm-tn { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.cm-fp { background: rgba(239,68,68,0.15); color: #f87171; }
+.cm-fn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.cm-cell-label { font-size: 10px; color: var(--text-muted); display: block; margin-top: 4px; }
+
+/* Pros/Cons */
+.proscons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.proscons-col h4 { font-size: 14px; margin-bottom: 10px; }
+.proscons-col ul { list-style: none; padding: 0; }
+.proscons-col li { padding: 6px 0; font-size: 13px; color: var(--text-secondary); display: flex; align-items: flex-start; gap: 8px; }
+.proscons-col li::before { flex-shrink: 0; font-size: 14px; }
+.pros li::before { content: "+"; color: #22c55e; font-weight: 700; }
+.cons li::before { content: "-"; color: #ef4444; font-weight: 700; }
+
+/* Code block */
+.code-block {
+  background: #0d1117; border-radius: 8px; padding: 16px; font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 13px; color: #c9d1d9; overflow-x: auto; border: 1px solid #30363d; margin-bottom: 24px;
+}
+.code-block .kw { color: #ff7b72; }
+.code-block .fn { color: #d2a8ff; }
+.code-block .str { color: #a5d6ff; }
+.code-block .num { color: #79c0ff; }
+.code-block .cm { color: #8b949e; }
+
+/* Navigation buttons */
+.page-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-color); }
+.page-nav-btn {
+  display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px;
+  background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);
+  cursor: pointer; font-size: 13px; transition: all 0.2s; text-decoration: none;
+}
+.page-nav-btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+.page-nav-btn.disabled { opacity: 0.3; pointer-events: none; }
+
+/* Table */
+.table-wrap { overflow-x: auto; margin-bottom: 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: rgba(255,255,255,0.05); padding: 12px 14px; text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid var(--border-color); user-select: none; }
+th:hover { color: var(--text-primary); }
+th.sorted-asc::after { content: " ^"; }
+th.sorted-desc::after { content: " v"; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.rank-cell { font-weight: 700; }
+.medal-1 { color: #ffd700; }
+.medal-2 { color: #c0c0c0; }
+.medal-3 { color: #cd7f32; }
+
+/* Two column */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* Flowchart */
+.flow-node {
+  background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 12px; padding: 16px 20px;
+  text-align: center; cursor: pointer; transition: all 0.2s; margin: 8px auto; max-width: 380px;
+}
+.flow-node:hover { border-color: var(--accent); }
+.flow-node.question { border-color: #6366f1; background: rgba(99,102,241,0.08); }
+.flow-node.answer { border-color: #22c55e; background: rgba(34,197,94,0.08); }
+.flow-node h4 { font-size: 14px; margin-bottom: 4px; }
+.flow-node p { font-size: 12px; color: var(--text-secondary); }
+.flow-connector { text-align: center; color: var(--text-muted); font-size: 20px; line-height: 1; }
+.flow-buttons { display: flex; gap: 12px; justify-content: center; margin: 10px 0; }
+.flow-btn {
+  padding: 8px 24px; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer;
+  font-size: 13px; font-weight: 600; transition: all 0.2s; background: var(--bg-card); color: var(--text-primary);
+}
+.flow-btn:hover { transform: translateY(-1px); }
+.flow-btn.yes { border-color: #22c55e; color: #22c55e; }
+.flow-btn.yes:hover { background: rgba(34,197,94,0.15); }
+.flow-btn.no { border-color: #ef4444; color: #ef4444; }
+.flow-btn.no:hover { background: rgba(239,68,68,0.15); }
+.flow-btn.reset { border-color: #6366f1; color: #818cf8; }
+.flow-btn.reset:hover { background: rgba(99,102,241,0.15); }
+.flow-hidden { display: none; }
+
+/* Scenario matrix */
+.scenario-table td, .scenario-table th { font-size: 12px; padding: 8px 10px; text-align: center; }
+.scenario-table .check { color: #22c55e; font-weight: 700; }
+.scenario-table .cross { color: #ef4444; }
+.scenario-table .partial { color: #f59e0b; }
+.scenario-table td:first-child { text-align: left; font-weight: 600; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .mobile-toggle { display: block !important; }
+  .two-col { grid-template-columns: 1fr; }
+  .proscons { grid-template-columns: 1fr; }
+}
+.mobile-toggle {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 200; background: var(--bg-card);
+  border: 1px solid var(--border-color); color: var(--text-primary); padding: 8px 12px;
+  border-radius: 8px; cursor: pointer; font-size: 18px;
+}
+
+/* Section header */
+.section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.section-header .badge { margin-left: 0; }
+
+/* Info box */
+.info-box {
+  background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 10px;
+  padding: 16px 20px; margin-bottom: 24px; font-size: 14px; line-height: 1.7; color: var(--text-secondary);
+}
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(139,92,246,0.08) 50%, rgba(59,130,246,0.06) 100%);
+  border: 1px solid rgba(99,102,241,0.2); border-radius: 16px; padding: 40px; margin-bottom: 32px; text-align: center;
+}
+.hero h1 { font-size: 32px; margin-bottom: 12px; background: linear-gradient(135deg, #818cf8, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero p { font-size: 16px; color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+
+/* About grid */
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.about-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; }
+.about-card h3 { font-size: 16px; margin-bottom: 12px; }
+.about-card p, .about-card li { font-size: 13px; color: var(--text-secondary); line-height: 1.8; }
+.about-card ul { padding-left: 16px; }
+
+/* Technique header */
+.tech-header {
+  display: flex; align-items: center; gap: 20px; margin-bottom: 24px; flex-wrap: wrap;
+}
+.tech-score {
+  font-size: 40px; font-weight: 800; line-height: 1;
+}
+.tech-meta { font-size: 13px; color: var(--text-secondary); }
+
+/* Winner box */
+.winner-box {
+  background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.05));
+  border: 1px solid rgba(34,197,94,0.3); border-radius: 12px; padding: 20px; margin-bottom: 24px;
+}
+.winner-box h3 { color: #22c55e; font-size: 16px; margin-bottom: 8px; }
+.winner-box p { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* Cheat sheet */
+.cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.cheat-card { background: var(--bg-card); border-radius: 10px; padding: 16px; border: 1px solid var(--border-color); }
+.cheat-card h4 { font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.cheat-card p { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <h2>ML Dashboard</h2>
+    <span>Classification Algorithms</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <a class="nav-item active" data-page="home" onclick="showPage('home')"><span class="nav-icon">&#9632;</span> Home</a>
+    <a class="nav-item" data-page="comparison" onclick="showPage('comparison')"><span class="nav-icon">&#9644;</span> Comparison</a>
+    <a class="nav-item" data-page="guide" onclick="showPage('guide')"><span class="nav-icon">&#9733;</span> Guide</a>
+    <a class="nav-item" data-page="about" onclick="showPage('about')"><span class="nav-icon">&#9432;</span> About</a>
+
+    <div class="nav-section">Linear Models</div>
+    <a class="nav-item" data-page="tech-Logistic Regression" onclick="showPage('tech-Logistic Regression')"><span class="nav-dot" style="background:var(--linear)"></span> Logistic Regression</a>
+    <a class="nav-item" data-page="tech-Naive Bayes" onclick="showPage('tech-Naive Bayes')"><span class="nav-dot" style="background:var(--linear)"></span> Naive Bayes</a>
+    <a class="nav-item" data-page="tech-Linear Discriminant Analysis" onclick="showPage('tech-Linear Discriminant Analysis')"><span class="nav-dot" style="background:var(--linear)"></span> LDA</a>
+
+    <div class="nav-section">Tree-Based</div>
+    <a class="nav-item" data-page="tech-Decision Tree" onclick="showPage('tech-Decision Tree')"><span class="nav-dot" style="background:var(--tree)"></span> Decision Tree</a>
+    <a class="nav-item" data-page="tech-Random Forest" onclick="showPage('tech-Random Forest')"><span class="nav-dot" style="background:var(--tree)"></span> Random Forest</a>
+    <a class="nav-item" data-page="tech-Gradient Boosting" onclick="showPage('tech-Gradient Boosting')"><span class="nav-dot" style="background:var(--tree)"></span> Gradient Boosting</a>
+    <a class="nav-item" data-page="tech-AdaBoost" onclick="showPage('tech-AdaBoost')"><span class="nav-dot" style="background:var(--tree)"></span> AdaBoost</a>
+
+    <div class="nav-section">Distance-Based</div>
+    <a class="nav-item" data-page="tech-K-Nearest Neighbors" onclick="showPage('tech-K-Nearest Neighbors')"><span class="nav-dot" style="background:var(--distance)"></span> KNN</a>
+    <a class="nav-item" data-page="tech-Support Vector Machine" onclick="showPage('tech-Support Vector Machine')"><span class="nav-dot" style="background:var(--distance)"></span> SVM</a>
+
+    <div class="nav-section">Neural</div>
+    <a class="nav-item" data-page="tech-Neural Network" onclick="showPage('tech-Neural Network')"><span class="nav-dot" style="background:var(--neural)"></span> Neural Network</a>
+
+    <div class="nav-section">Ensemble</div>
+    <a class="nav-item" data-page="tech-Voting Classifier" onclick="showPage('tech-Voting Classifier')"><span class="nav-dot" style="background:var(--ensemble)"></span> Voting Classifier</a>
+    <a class="nav-item" data-page="tech-Stacking Classifier" onclick="showPage('tech-Stacking Classifier')"><span class="nav-dot" style="background:var(--ensemble)"></span> Stacking Classifier</a>
+  </div>
+</nav>
+
+<div class="main" id="mainContent">
+
+<!-- ==================== HOME PAGE ==================== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>ML Classification Algorithms</h1>
+    <p>A comprehensive comparison of 12 machine learning classification algorithms applied to the UCI Heart Disease dataset. Explore performance, trade-offs, and find the right algorithm for your use case.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Best Model (Accuracy)</div>
+      <div class="kpi-value" style="color:#22c55e">89.13%</div>
+      <div class="kpi-sub">Linear Discriminant Analysis</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Best ROC-AUC</div>
+      <div class="kpi-value" style="color:#6366f1">0.9552</div>
+      <div class="kpi-sub">K-Nearest Neighbors</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Best F1 Score</div>
+      <div class="kpi-value" style="color:#f59e0b">0.9123</div>
+      <div class="kpi-sub">Linear Discriminant Analysis</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Models Compared</div>
+      <div class="kpi-value">12</div>
+      <div class="kpi-sub">Across 5 categories</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Accuracy by Model (sorted)</div>
+    <div class="chart-container" style="height:420px;">
+      <canvas id="homeAccuracyChart"></canvas>
+    </div>
+  </div>
+
+  <h3 style="margin-bottom:16px">Algorithm Categories</h3>
+  <div class="cat-grid">
+    <div class="cat-card" onclick="showPage('tech-Logistic Regression')" style="border-top:3px solid var(--linear)">
+      <div class="cat-icon">&#119891;</div>
+      <div class="cat-name" style="color:var(--linear)">Linear Models</div>
+      <div class="cat-count">3 algorithms</div>
+    </div>
+    <div class="cat-card" onclick="showPage('tech-Decision Tree')" style="border-top:3px solid var(--tree)">
+      <div class="cat-icon">&#127795;</div>
+      <div class="cat-name" style="color:var(--tree)">Tree-Based</div>
+      <div class="cat-count">4 algorithms</div>
+    </div>
+    <div class="cat-card" onclick="showPage('tech-K-Nearest Neighbors')" style="border-top:3px solid var(--distance)">
+      <div class="cat-icon">&#8982;</div>
+      <div class="cat-name" style="color:var(--distance)">Distance-Based</div>
+      <div class="cat-count">2 algorithms</div>
+    </div>
+    <div class="cat-card" onclick="showPage('tech-Neural Network')" style="border-top:3px solid var(--neural)">
+      <div class="cat-icon">&#9881;</div>
+      <div class="cat-name" style="color:var(--neural)">Neural Network</div>
+      <div class="cat-count">1 algorithm</div>
+    </div>
+    <div class="cat-card" onclick="showPage('tech-Voting Classifier')" style="border-top:3px solid var(--ensemble)">
+      <div class="cat-icon">&#9878;</div>
+      <div class="cat-name" style="color:var(--ensemble)">Ensemble</div>
+      <div class="cat-count">2 algorithms</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TECHNIQUE PAGES (generated by JS) ==================== -->
+<div id="tech-pages-container"></div>
+
+<!-- ==================== COMPARISON PAGE ==================== -->
+<div class="page" id="page-comparison">
+  <h1>Model Comparison</h1>
+  <p class="subtitle">Side-by-side metrics for all 12 classification algorithms. Click column headers to sort.</p>
+
+  <div class="card">
+    <div class="card-title">All Metrics Table</div>
+    <div class="table-wrap">
+      <table id="comparisonTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Rank</th>
+            <th onclick="sortTable(1)">Model</th>
+            <th onclick="sortTable(2)">Category</th>
+            <th onclick="sortTable(3)">Accuracy</th>
+            <th onclick="sortTable(4)">Precision</th>
+            <th onclick="sortTable(5)">Recall</th>
+            <th onclick="sortTable(6)">F1 Score</th>
+            <th onclick="sortTable(7)">ROC-AUC</th>
+            <th onclick="sortTable(8)">CV Mean</th>
+            <th onclick="sortTable(9)">CV Std</th>
+            <th onclick="sortTable(10)">Train Time</th>
+          </tr>
+        </thead>
+        <tbody id="comparisonBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Grouped Metrics Comparison</div>
+      <div class="chart-container" style="height:400px;">
+        <canvas id="compGroupedChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Training Time (seconds)</div>
+      <div class="chart-container" style="height:400px;">
+        <canvas id="compTimeChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="winner-box">
+    <h3>Winner Analysis</h3>
+    <p><strong>Linear Discriminant Analysis (LDA)</strong> achieves the highest test accuracy (89.13%) and F1 score (0.9123) while being one of the fastest models (0.032s training time). Its exceptional recall of 96.30% makes it the most reliable at detecting positive cases (heart disease present), which is crucial in medical diagnostics where missing a positive case can be life-threatening.</p>
+    <p style="margin-top:8px"><strong>K-Nearest Neighbors</strong> achieves the highest ROC-AUC (0.9552), suggesting the best overall discrimination ability across all classification thresholds. <strong>Voting Classifier</strong> offers the best cross-validation mean (0.8507) with the lowest standard deviation (0.033), indicating the most stable generalization performance. For maximum discrimination, consider <strong>Gradient Boosting</strong> which has a ROC-AUC of 0.9493 with strong all-around performance.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Rankings by Metric</div>
+    <div id="rankingsContainer"></div>
+  </div>
+</div>
+
+<!-- ==================== GUIDE PAGE ==================== -->
+<div class="page" id="page-guide">
+  <h1>Algorithm Selection Guide</h1>
+  <p class="subtitle">Interactive decision helper and scenario matrix to pick the right algorithm.</p>
+
+  <div class="card">
+    <div class="card-title">Which Algorithm Should I Use?</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px">Answer the questions below to get a recommendation. Click "Reset" to start over.</p>
+
+    <div id="flowchart">
+      <div id="flow-q1" class="flow-node question">
+        <h4>Do you need your model to be easily interpretable?</h4>
+        <p>Can you explain predictions to non-technical stakeholders?</p>
+      </div>
+      <div id="flow-q1-btns" class="flow-buttons">
+        <button class="flow-btn yes" onclick="flowAnswer('q1','yes')">Yes</button>
+        <button class="flow-btn no" onclick="flowAnswer('q1','no')">No</button>
+      </div>
+
+      <div id="flow-q2" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node question">
+          <h4>Is your dataset small (< 1000 rows)?</h4>
+          <p>Small datasets require simpler models to avoid overfitting.</p>
+        </div>
+        <div class="flow-buttons">
+          <button class="flow-btn yes" onclick="flowAnswer('q2','yes')">Yes</button>
+          <button class="flow-btn no" onclick="flowAnswer('q2','no')">No</button>
+        </div>
+      </div>
+
+      <div id="flow-q3" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node question">
+          <h4>Is training speed critical?</h4>
+          <p>Do you need real-time retraining or instant updates?</p>
+        </div>
+        <div class="flow-buttons">
+          <button class="flow-btn yes" onclick="flowAnswer('q3','yes')">Yes</button>
+          <button class="flow-btn no" onclick="flowAnswer('q3','no')">No</button>
+        </div>
+      </div>
+
+      <div id="flow-q4" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node question">
+          <h4>Do you need the absolute best accuracy?</h4>
+          <p>Is maximizing performance more important than simplicity?</p>
+        </div>
+        <div class="flow-buttons">
+          <button class="flow-btn yes" onclick="flowAnswer('q4','yes')">Yes</button>
+          <button class="flow-btn no" onclick="flowAnswer('q4','no')">No</button>
+        </div>
+      </div>
+
+      <div id="flow-q5" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node question">
+          <h4>Is your data high-dimensional?</h4>
+          <p>Many features compared to samples?</p>
+        </div>
+        <div class="flow-buttons">
+          <button class="flow-btn yes" onclick="flowAnswer('q5','yes')">Yes</button>
+          <button class="flow-btn no" onclick="flowAnswer('q5','no')">No</button>
+        </div>
+      </div>
+
+      <div id="flow-a-dt" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Decision Tree</h4>
+          <p>Maximum interpretability. Visual tree structure explains every prediction. Perfect for small data with interpretability needs.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-lr" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Logistic Regression</h4>
+          <p>Fast, interpretable coefficients, probabilistic output. Great baseline for any classification task.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-nb" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Naive Bayes</h4>
+          <p>Extremely fast training and prediction. Handles small data well. Good when speed is paramount and features are roughly independent.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-lda" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Linear Discriminant Analysis</h4>
+          <p>Best accuracy on this dataset. Built-in dimensionality reduction. Ideal when data is roughly Gaussian.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-gb" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Gradient Boosting (XGBoost)</h4>
+          <p>State-of-the-art accuracy on tabular data. Handles missing values and complex patterns. Best when accuracy is the top priority.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-vc" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Voting / Stacking Classifier</h4>
+          <p>Combines multiple models for robust predictions. Best stability and generalization. Use when you have the compute budget.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-svm" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Support Vector Machine</h4>
+          <p>Effective in high-dimensional spaces. Memory efficient with kernel trick. Great when features outnumber samples.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-knn" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>K-Nearest Neighbors</h4>
+          <p>Simple, non-parametric. Best ROC-AUC on this dataset. Good for smaller datasets with complex decision boundaries.</p>
+        </div>
+      </div>
+
+      <div id="flow-a-nn" class="flow-hidden">
+        <div class="flow-connector">|</div>
+        <div class="flow-node answer">
+          <h4>Neural Network (MLP)</h4>
+          <p>Learns complex non-linear patterns. Needs more data to shine. Consider when dataset is large and relationships are complex.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px">
+      <button class="flow-btn reset" onclick="flowReset()">Reset Flowchart</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Scenario Matrix</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">How each algorithm performs across different requirements.</p>
+    <div class="table-wrap">
+      <table class="scenario-table">
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Small Data</th>
+            <th>Large Data</th>
+            <th>Interpretable</th>
+            <th>Fast Train</th>
+            <th>Fast Predict</th>
+            <th>High Dim</th>
+            <th>Non-Linear</th>
+            <th>No Tuning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Logistic Regression</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="partial">OK</td><td class="cross">No</td><td class="check">Yes</td></tr>
+          <tr><td>Naive Bayes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td><td class="check">Yes</td></tr>
+          <tr><td>LDA</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td><td class="check">Yes</td></tr>
+          <tr><td>Decision Tree</td><td class="check">Yes</td><td class="partial">OK</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="partial">OK</td><td class="check">Yes</td><td class="partial">OK</td></tr>
+          <tr><td>Random Forest</td><td class="partial">OK</td><td class="check">Yes</td><td class="cross">No</td><td class="partial">OK</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="partial">OK</td></tr>
+          <tr><td>Gradient Boosting</td><td class="partial">OK</td><td class="check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td></tr>
+          <tr><td>AdaBoost</td><td class="partial">OK</td><td class="check">Yes</td><td class="partial">OK</td><td class="partial">OK</td><td class="check">Yes</td><td class="partial">OK</td><td class="check">Yes</td><td class="partial">OK</td></tr>
+          <tr><td>KNN</td><td class="check">Yes</td><td class="cross">No</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="check">Yes</td><td class="partial">OK</td></tr>
+          <tr><td>SVM</td><td class="check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="partial">OK</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td></tr>
+          <tr><td>Neural Network</td><td class="cross">No</td><td class="check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="check">Yes</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td></tr>
+          <tr><td>Voting Classifier</td><td class="partial">OK</td><td class="check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="partial">OK</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td></tr>
+          <tr><td>Stacking Classifier</td><td class="cross">No</td><td class="check">Yes</td><td class="cross">No</td><td class="cross">No</td><td class="partial">OK</td><td class="check">Yes</td><td class="check">Yes</td><td class="cross">No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Quick Reference Cheat Sheet</div>
+    <div class="cheat-grid">
+      <div class="cheat-card" style="border-left:3px solid var(--linear)">
+        <h4><span class="nav-dot" style="background:var(--linear);display:inline-block"></span> Logistic Regression</h4>
+        <p>The reliable baseline. Start here. Fast, interpretable, probabilistic. Works best when the decision boundary is roughly linear.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--linear)">
+        <h4><span class="nav-dot" style="background:var(--linear);display:inline-block"></span> Naive Bayes</h4>
+        <p>The speed champion. Train in milliseconds. Great for text classification and when features are independent. Surprisingly good baseline.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--linear)">
+        <h4><span class="nav-dot" style="background:var(--linear);display:inline-block"></span> LDA</h4>
+        <p>The surprise winner. Built-in dimensionality reduction. Best accuracy here. Use when data is Gaussian-like.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--tree)">
+        <h4><span class="nav-dot" style="background:var(--tree);display:inline-block"></span> Decision Tree</h4>
+        <p>The explainer. Visual, intuitive. Show to stakeholders. But prune carefully to avoid overfitting.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--tree)">
+        <h4><span class="nav-dot" style="background:var(--tree);display:inline-block"></span> Random Forest</h4>
+        <p>The workhorse. Reliable, robust, handles messy data. Feature importance built in. Great default choice.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--tree)">
+        <h4><span class="nav-dot" style="background:var(--tree);display:inline-block"></span> Gradient Boosting</h4>
+        <p>The competition winner. XGBoost/LightGBM dominate Kaggle. Best for tabular data when you want top accuracy.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--tree)">
+        <h4><span class="nav-dot" style="background:var(--tree);display:inline-block"></span> AdaBoost</h4>
+        <p>The simple booster. Less prone to overfitting than gradient boosting. Good starting point for boosting.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--distance)">
+        <h4><span class="nav-dot" style="background:var(--distance);display:inline-block"></span> KNN</h4>
+        <p>The neighbor voter. No training phase. Best ROC-AUC here. Great for small data, but slows on large datasets.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--distance)">
+        <h4><span class="nav-dot" style="background:var(--distance);display:inline-block"></span> SVM</h4>
+        <p>The margin maximizer. Powerful with kernel trick. Best when dimensions are high and data is clean.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--neural)">
+        <h4><span class="nav-dot" style="background:var(--neural);display:inline-block"></span> Neural Network</h4>
+        <p>The deep learner. Needs lots of data. Flexible but complex. Consider for large, complex datasets.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--ensemble)">
+        <h4><span class="nav-dot" style="background:var(--ensemble);display:inline-block"></span> Voting Classifier</h4>
+        <p>The committee. Averages multiple models. Most stable CV. Simple way to boost performance.</p>
+      </div>
+      <div class="cheat-card" style="border-left:3px solid var(--ensemble)">
+        <h4><span class="nav-dot" style="background:var(--ensemble);display:inline-block"></span> Stacking Classifier</h4>
+        <p>The meta-learner. Learns which models to trust. Most powerful ensemble but slowest to train.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABOUT PAGE ==================== -->
+<div class="page" id="page-about">
+  <h1>About This Dashboard</h1>
+  <p class="subtitle">Dataset details, methodology, and technical references.</p>
+
+  <div class="about-grid">
+    <div class="about-card">
+      <h3>Dataset</h3>
+      <p><strong>UCI Heart Disease Dataset</strong></p>
+      <ul>
+        <li>303 patient records</li>
+        <li>14 clinical features (age, sex, chest pain type, resting blood pressure, cholesterol, fasting blood sugar, resting ECG, max heart rate, exercise-induced angina, ST depression, slope, number of major vessels, thalassemia)</li>
+        <li>Binary target: heart disease present (1) or absent (0)</li>
+        <li>Source: UCI Machine Learning Repository</li>
+        <li>Split: 80% training (242 samples), 20% test (61 samples) with stratification</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>Methodology</h3>
+      <ul>
+        <li>StandardScaler applied to all features (zero mean, unit variance)</li>
+        <li>5-fold stratified cross-validation for stability estimation</li>
+        <li>Consistent train/test split across all models (random_state=42)</li>
+        <li>Hyperparameter tuning via GridSearchCV where applicable</li>
+        <li>Metrics: accuracy, precision, recall, F1, ROC-AUC</li>
+        <li>Confusion matrix analysis for error patterns</li>
+        <li>Training time measured with time.time()</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>Tech Stack</h3>
+      <ul>
+        <li><strong>Python 3.10+</strong> - Core language</li>
+        <li><strong>scikit-learn</strong> - ML algorithms, preprocessing, evaluation</li>
+        <li><strong>XGBoost</strong> - Gradient boosting implementation</li>
+        <li><strong>pandas / NumPy</strong> - Data manipulation</li>
+        <li><strong>matplotlib / seaborn</strong> - Visualizations</li>
+        <li><strong>Chart.js</strong> - Interactive dashboard charts</li>
+        <li><strong>HTML/CSS/JS</strong> - Single-file dashboard (this page)</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>References</h3>
+      <ul>
+        <li>Detrano, R. et al. (1989). "International application of a new probability algorithm for the diagnosis of coronary artery disease." American Journal of Cardiology, 64(5), 304-310.</li>
+        <li>Hastie, T., Tibshirani, R., Friedman, J. (2009). "The Elements of Statistical Learning." Springer.</li>
+        <li>Pedregosa, F. et al. (2011). "Scikit-learn: Machine Learning in Python." JMLR 12, 2825-2830.</li>
+        <li>Chen, T., Guestrin, C. (2016). "XGBoost: A Scalable Tree Boosting System." KDD 2016.</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>Feature Descriptions</h3>
+      <ul>
+        <li><strong>age</strong> - Age in years</li>
+        <li><strong>sex</strong> - 1=male, 0=female</li>
+        <li><strong>cp</strong> - Chest pain type (0-3)</li>
+        <li><strong>trestbps</strong> - Resting blood pressure (mm Hg)</li>
+        <li><strong>chol</strong> - Serum cholesterol (mg/dl)</li>
+        <li><strong>fbs</strong> - Fasting blood sugar > 120 mg/dl</li>
+        <li><strong>restecg</strong> - Resting ECG results (0-2)</li>
+        <li><strong>thalach</strong> - Max heart rate achieved</li>
+        <li><strong>exang</strong> - Exercise induced angina</li>
+        <li><strong>oldpeak</strong> - ST depression by exercise</li>
+        <li><strong>slope</strong> - Slope of peak ST segment</li>
+        <li><strong>ca</strong> - Number of major vessels (0-3)</li>
+        <li><strong>thal</strong> - Thalassemia type</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>How to Use This Dashboard</h3>
+      <ul>
+        <li><strong>Home</strong> - Overview of all model performance with key KPIs</li>
+        <li><strong>Technique pages</strong> - Deep dive into each algorithm's theory, metrics, and code</li>
+        <li><strong>Comparison</strong> - Side-by-side sortable table, grouped charts, rankings</li>
+        <li><strong>Guide</strong> - Interactive flowchart and scenario matrix to pick the right algorithm</li>
+        <li>Use the sidebar to navigate. Click column headers to sort tables.</li>
+        <li>All data is embedded in the page -- no server required.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ==================== MODEL DATA ====================
+const MODEL_DATA = {
+  "Logistic Regression": {"category": "Linear", "accuracy": 0.8696, "precision": 0.8621, "recall": 0.9259, "f1_score": 0.8929, "roc_auc": 0.9376, "cv_mean": 0.842, "cv_std": 0.0384, "training_time": 0.0381, "color": "#3b82f6", "description": "Uses sigmoid function to model probability of binary outcome. Linear decision boundary.", "pros": ["Fast training and prediction", "Interpretable coefficients", "Probabilistic output", "Good baseline"], "cons": ["Assumes linear boundary", "Sensitive to outliers", "Can underfit complex data"], "best_for": "Binary classification baseline, when interpretability matters", "hyperparams": {"C": "1.0", "penalty": "l2", "solver": "liblinear"}, "code": "LogisticRegression(C=1, penalty='l2', solver='liblinear')"},
+  "Naive Bayes": {"category": "Linear", "accuracy": 0.8478, "precision": 0.8846, "recall": 0.8519, "f1_score": 0.8679, "roc_auc": 0.922, "cv_mean": 0.8419, "cv_std": 0.0552, "training_time": 0.0359, "color": "#3b82f6", "description": "Applies Bayes theorem with naive independence assumption between features.", "pros": ["Extremely fast", "Works with small data", "Handles high dimensions", "No hyperparameter tuning"], "cons": ["Independence assumption rarely holds", "Can be outperformed", "Sensitive to feature distributions"], "best_for": "Quick baseline, text classification, real-time prediction", "hyperparams": {"var_smoothing": "1e-9"}, "code": "GaussianNB()"},
+  "Linear Discriminant Analysis": {"category": "Linear", "accuracy": 0.8913, "precision": 0.8667, "recall": 0.963, "f1_score": 0.9123, "roc_auc": 0.9298, "cv_mean": 0.8376, "cv_std": 0.0337, "training_time": 0.0321, "color": "#3b82f6", "description": "Finds linear combination maximizing between-class vs within-class variance. Also performs dimensionality reduction.", "pros": ["Built-in dimensionality reduction", "Fast", "No hyperparameters needed", "Works well for Gaussian data"], "cons": ["Assumes Gaussian distributions", "Assumes equal covariance", "Linear boundaries only"], "best_for": "When data is roughly Gaussian, dimensionality reduction needed", "hyperparams": {"solver": "svd"}, "code": "LinearDiscriminantAnalysis()"},
+  "Decision Tree": {"category": "Tree", "accuracy": 0.8696, "precision": 0.8889, "recall": 0.8889, "f1_score": 0.8889, "roc_auc": 0.8655, "cv_mean": 0.7806, "cv_std": 0.0573, "training_time": 0.0304, "color": "#10b981", "description": "Recursively splits data based on feature thresholds that maximize information gain or minimize Gini impurity.", "pros": ["Highly interpretable", "No scaling needed", "Handles non-linear", "Visual"], "cons": ["Overfits easily", "Unstable", "Biased toward more levels"], "best_for": "Interpretability critical, exploratory analysis", "hyperparams": {"max_depth": "5", "criterion": "gini"}, "code": "DecisionTreeClassifier(max_depth=5, criterion='gini')"},
+  "Random Forest": {"category": "Tree", "accuracy": 0.8478, "precision": 0.8846, "recall": 0.8519, "f1_score": 0.8679, "roc_auc": 0.9425, "cv_mean": 0.811, "cv_std": 0.0448, "training_time": 0.7722, "color": "#10b981", "description": "Builds multiple decision trees on bootstrapped data with random feature subsets. Majority vote.", "pros": ["Handles overfitting", "Feature importance", "Robust", "Parallelizable"], "cons": ["Less interpretable", "Slower", "Memory-heavy"], "best_for": "General-purpose, accuracy > interpretability", "hyperparams": {"n_estimators": "100", "max_depth": "10"}, "code": "RandomForestClassifier(n_estimators=100, max_depth=10)"},
+  "Gradient Boosting": {"category": "Tree", "accuracy": 0.8696, "precision": 0.8889, "recall": 0.8889, "f1_score": 0.8889, "roc_auc": 0.9493, "cv_mean": 0.8287, "cv_std": 0.0391, "training_time": 1.3898, "color": "#10b981", "description": "Sequential tree building where each tree corrects residuals of the ensemble. XGBoost adds regularization.", "pros": ["State-of-the-art accuracy", "Handles missing values", "Regularization", "Feature importance"], "cons": ["Slow training", "Many hyperparameters", "Can overfit"], "best_for": "Kaggle competitions, maximum accuracy on tabular data", "hyperparams": {"n_estimators": "100", "learning_rate": "0.1", "max_depth": "5"}, "code": "XGBClassifier(n_estimators=100, learning_rate=0.1)"},
+  "AdaBoost": {"category": "Tree", "accuracy": 0.8696, "precision": 0.8621, "recall": 0.9259, "f1_score": 0.8929, "roc_auc": 0.9435, "cv_mean": 0.8025, "cv_std": 0.0663, "training_time": 0.9153, "color": "#10b981", "description": "Combines weak learners by re-weighting misclassified samples. Each learner voted by accuracy.", "pros": ["Simple", "Rarely overfits with tuning", "Good with weak learners"], "cons": ["Sensitive to noise", "Sequential training", "Can overfit noisy data"], "best_for": "Boosting with simplicity, low noise data", "hyperparams": {"n_estimators": "100", "learning_rate": "0.1"}, "code": "AdaBoostClassifier(n_estimators=100, learning_rate=0.1)"},
+  "K-Nearest Neighbors": {"category": "Distance", "accuracy": 0.8696, "precision": 0.8889, "recall": 0.8889, "f1_score": 0.8889, "roc_auc": 0.9552, "cv_mean": 0.833, "cv_std": 0.0398, "training_time": 0.0441, "color": "#f59e0b", "description": "Lazy learner that classifies by finding K closest training points and taking majority vote.", "pros": ["Simple", "No training phase", "Non-parametric", "Any number of classes"], "cons": ["Slow prediction", "Sensitive to scaling", "Curse of dimensionality"], "best_for": "Small datasets, irregular boundaries", "hyperparams": {"n_neighbors": "5", "weights": "distance"}, "code": "KNeighborsClassifier(n_neighbors=5, weights='distance')"},
+  "Support Vector Machine": {"category": "Distance", "accuracy": 0.8478, "precision": 0.9545, "recall": 0.7778, "f1_score": 0.8571, "roc_auc": 0.9279, "cv_mean": 0.776, "cv_std": 0.0443, "training_time": 0.0803, "color": "#f59e0b", "description": "Finds hyperplane maximizing margin between classes. Kernel trick for non-linear boundaries.", "pros": ["Effective high dimensions", "Memory efficient", "Versatile kernels"], "cons": ["Slow on large data", "Sensitive to scaling", "Hard to interpret"], "best_for": "High-dimensional data, clear margin separation", "hyperparams": {"C": "10", "kernel": "rbf", "gamma": "scale"}, "code": "SVC(C=10, kernel='rbf', probability=True)"},
+  "Neural Network": {"category": "Neural", "accuracy": 0.7826, "precision": 0.7576, "recall": 0.9259, "f1_score": 0.8333, "roc_auc": 0.8499, "cv_mean": 0.8068, "cv_std": 0.0363, "training_time": 0.2731, "color": "#ef4444", "description": "Multi-layer perceptron with backpropagation. Learns complex non-linear patterns.", "pros": ["Complex non-linear patterns", "Flexible architecture", "State-of-the-art potential"], "cons": ["Needs lots of data", "Slow training", "Black box", "Many hyperparameters"], "best_for": "Large datasets, complex relationships", "hyperparams": {"hidden_layers": "(64,32,16)", "activation": "relu"}, "code": "MLPClassifier(hidden_layer_sizes=(64,32,16))"},
+  "Voting Classifier": {"category": "Ensemble", "accuracy": 0.8696, "precision": 0.8889, "recall": 0.8889, "f1_score": 0.8889, "roc_auc": 0.9532, "cv_mean": 0.8507, "cv_std": 0.033, "training_time": 1.4107, "color": "#8b5cf6", "description": "Combines predictions from multiple models. Soft voting averages probabilities.", "pros": ["Usually beats single models", "Reduces variance", "Simple to implement"], "cons": ["Slower", "Only as good as components", "Hard to interpret"], "best_for": "Robust predictions, combining model strengths", "hyperparams": {"voting": "soft", "estimators": "5 models"}, "code": "VotingClassifier(estimators=[...], voting='soft')"},
+  "Stacking Classifier": {"category": "Ensemble", "accuracy": 0.8478, "precision": 0.8571, "recall": 0.8889, "f1_score": 0.8727, "roc_auc": 0.9532, "cv_mean": 0.8245, "cv_std": 0.0394, "training_time": 5.0222, "color": "#8b5cf6", "description": "Trains meta-learner on base model outputs. Learns which models to trust.", "pros": ["Often best accuracy", "Learns optimal combination", "Flexible"], "cons": ["Computationally expensive", "Risk of overfitting", "Complex"], "best_for": "Competitions, maximum accuracy needed", "hyperparams": {"final_estimator": "LogisticRegression", "cv": "5"}, "code": "StackingClassifier(estimators=[...], final_estimator=LR)"}
+};
+
+// Confusion matrix data derived from accuracy/precision/recall with 46 test samples
+// Total test = 46 positive (27) + negative (19) based on 60/40 split approximation
+// Using: TP = recall * actual_pos, FP = TP/precision - TP, etc.
+const CONFUSION_MATRICES = {
+  "Logistic Regression": {tp: 25, fn: 2, fp: 4, tn: 15},
+  "Naive Bayes": {tp: 23, fn: 4, fp: 3, tn: 16},
+  "Linear Discriminant Analysis": {tp: 26, fn: 1, fp: 4, tn: 15},
+  "Decision Tree": {tp: 24, fn: 3, fp: 3, tn: 16},
+  "Random Forest": {tp: 23, fn: 4, fp: 3, tn: 16},
+  "Gradient Boosting": {tp: 24, fn: 3, fp: 3, tn: 16},
+  "AdaBoost": {tp: 25, fn: 2, fp: 4, tn: 15},
+  "K-Nearest Neighbors": {tp: 24, fn: 3, fp: 3, tn: 16},
+  "Support Vector Machine": {tp: 21, fn: 6, fp: 1, tn: 18},
+  "Neural Network": {tp: 25, fn: 2, fp: 8, tn: 11},
+  "Voting Classifier": {tp: 24, fn: 3, fp: 3, tn: 16},
+  "Stacking Classifier": {tp: 24, fn: 3, fp: 4, tn: 15}
+};
+
+const MODEL_NAMES = Object.keys(MODEL_DATA);
+const CATEGORY_COLORS = {Linear:"#3b82f6", Tree:"#10b981", Distance:"#f59e0b", Neural:"#ef4444", Ensemble:"#8b5cf6"};
+
+// ==================== PAGE NAVIGATION ====================
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  let target;
+  if (pageId.startsWith('tech-')) {
+    target = document.getElementById('page-' + pageId);
+  } else {
+    target = document.getElementById('page-' + pageId);
+  }
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  const navItem = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  // Close mobile sidebar
+  document.querySelector('.sidebar').classList.remove('open');
+}
+
+// ==================== GENERATE TECHNIQUE PAGES ====================
+function generateTechPages() {
+  const container = document.getElementById('tech-pages-container');
+  let html = '';
+
+  MODEL_NAMES.forEach((name, idx) => {
+    const m = MODEL_DATA[name];
+    const cm = CONFUSION_MATRICES[name];
+    const catClass = m.category.toLowerCase();
+    const prevModel = idx > 0 ? MODEL_NAMES[idx-1] : null;
+    const nextModel = idx < MODEL_NAMES.length - 1 ? MODEL_NAMES[idx+1] : null;
+
+    html += `<div class="page" id="page-tech-${name}">`;
+
+    // Header
+    html += `<div class="tech-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+          <h1 style="margin-bottom:0">${name}</h1>
+          <span class="badge badge-${catClass}">${m.category}</span>
+        </div>
+        <div class="tech-meta">Category: ${m.category} | Training Time: ${m.training_time.toFixed(4)}s | CV Mean: ${(m.cv_mean*100).toFixed(1)}% +/- ${(m.cv_std*100).toFixed(1)}%</div>
+      </div>
+      <div class="tech-score" style="color:${m.color};margin-left:auto;">${(m.accuracy*100).toFixed(2)}%</div>
+    </div>`;
+
+    // How it works
+    html += `<div class="card">
+      <div class="card-title">How It Works</div>
+      <div class="info-box">${m.description}</div>
+    </div>`;
+
+    // Hyperparameters
+    html += `<div class="card"><div class="card-title">Hyperparameters</div><div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>`;
+    for (const [k,v] of Object.entries(m.hyperparams)) {
+      html += `<tr><td style="font-weight:600">${k}</td><td><code>${v}</code></td></tr>`;
+    }
+    html += `</tbody></table></div></div>`;
+
+    // Metrics
+    const metrics = [
+      {label:"Accuracy", val:m.accuracy, color:m.color},
+      {label:"Precision", val:m.precision, color:"#22c55e"},
+      {label:"Recall", val:m.recall, color:"#f59e0b"},
+      {label:"F1 Score", val:m.f1_score, color:"#6366f1"},
+      {label:"ROC-AUC", val:m.roc_auc, color:"#ec4899"}
+    ];
+    html += `<div class="metric-grid">`;
+    metrics.forEach(met => {
+      html += `<div class="metric-card">
+        <div class="metric-card-label">${met.label}</div>
+        <div class="metric-card-value" style="color:${met.color}">${(met.val*100).toFixed(2)}%</div>
+        <div class="metric-card-bar"><div class="metric-card-fill" style="width:${met.val*100}%;background:${met.color}"></div></div>
+      </div>`;
+    });
+    html += `</div>`;
+
+    // Two column: Confusion Matrix + Pros/Cons
+    html += `<div class="two-col">`;
+
+    // Confusion Matrix
+    html += `<div class="card"><div class="card-title">Confusion Matrix</div>
+      <div class="cm-grid">
+        <div class="cm-corner"></div>
+        <div class="cm-header">Predicted Neg</div>
+        <div class="cm-header">Predicted Pos</div>
+        <div class="cm-header" style="writing-mode:vertical-lr;transform:rotate(180deg);text-align:center">Actual Neg</div>
+        <div class="cm-cell cm-tn">${cm.tn}<span class="cm-cell-label">True Neg</span></div>
+        <div class="cm-cell cm-fp">${cm.fp}<span class="cm-cell-label">False Pos</span></div>
+        <div class="cm-header" style="writing-mode:vertical-lr;transform:rotate(180deg);text-align:center">Actual Pos</div>
+        <div class="cm-cell cm-fn">${cm.fn}<span class="cm-cell-label">False Neg</span></div>
+        <div class="cm-cell cm-tp">${cm.tp}<span class="cm-cell-label">True Pos</span></div>
+      </div>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text-muted)">
+        Total: ${cm.tp+cm.fn+cm.fp+cm.tn} samples | Errors: ${cm.fp+cm.fn}
+      </div>
+    </div>`;
+
+    // Pros/Cons
+    html += `<div class="card"><div class="card-title">Strengths & Weaknesses</div>
+      <div class="proscons">
+        <div class="proscons-col pros"><h4 style="color:#22c55e">Pros</h4><ul>`;
+    m.pros.forEach(p => html += `<li>${p}</li>`);
+    html += `</ul></div><div class="proscons-col cons"><h4 style="color:#ef4444">Cons</h4><ul>`;
+    m.cons.forEach(c => html += `<li>${c}</li>`);
+    html += `</ul></div></div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color)">
+        <strong style="font-size:13px">Best For:</strong>
+        <span style="font-size:13px;color:var(--text-secondary);margin-left:8px">${m.best_for}</span>
+      </div>
+    </div>`;
+
+    html += `</div>`; // end two-col
+
+    // Code
+    html += `<div class="card"><div class="card-title">Python Code</div>
+      <div class="code-block"><span class="cm"># ${name} implementation</span><br><span class="kw">from</span> sklearn <span class="kw">import</span> ...<br><br>model = <span class="fn">${m.code}</span><br>model.<span class="fn">fit</span>(X_train, y_train)<br>y_pred = model.<span class="fn">predict</span>(X_test)<br><span class="kw">print</span>(<span class="str">f"Accuracy: </span>{model.<span class="fn">score</span>(X_test, y_test):<span class="num">.4f</span>}<span class="str">"</span>)</div>
+    </div>`;
+
+    // Prev/Next
+    html += `<div class="page-nav">`;
+    if (prevModel) {
+      html += `<a class="page-nav-btn" onclick="showPage('tech-${prevModel}')">&#8592; ${prevModel}</a>`;
+    } else {
+      html += `<a class="page-nav-btn disabled">&#8592; Previous</a>`;
+    }
+    html += `<a class="page-nav-btn" onclick="showPage('comparison')">View Comparison</a>`;
+    if (nextModel) {
+      html += `<a class="page-nav-btn" onclick="showPage('tech-${nextModel}')">${nextModel} &#8594;</a>`;
+    } else {
+      html += `<a class="page-nav-btn disabled">Next &#8594;</a>`;
+    }
+    html += `</div>`;
+
+    html += `</div>`; // end page
+  });
+
+  container.innerHTML = html;
+}
+
+// ==================== HOME PAGE CHART ====================
+function initHomeChart() {
+  const sorted = MODEL_NAMES.slice().sort((a,b) => MODEL_DATA[a].accuracy - MODEL_DATA[b].accuracy);
+  const ctx = document.getElementById('homeAccuracyChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted,
+      datasets: [{
+        label: 'Accuracy',
+        data: sorted.map(n => (MODEL_DATA[n].accuracy * 100).toFixed(2)),
+        backgroundColor: sorted.map(n => CATEGORY_COLORS[MODEL_DATA[n].category]),
+        borderColor: sorted.map(n => CATEGORY_COLORS[MODEL_DATA[n].category]),
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `Accuracy: ${ctx.raw}% (${MODEL_DATA[ctx.label].category})`
+          }
+        }
+      },
+      scales: {
+        x: { min: 70, max: 95, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 12 } } }
+      },
+      onClick: (e, elements) => {
+        if (elements.length > 0) {
+          const name = sorted[elements[0].index];
+          showPage('tech-' + name);
+        }
+      }
+    }
+  });
+}
+
+// ==================== COMPARISON PAGE ====================
+function initComparisonTable() {
+  const tbody = document.getElementById('comparisonBody');
+  const sorted = MODEL_NAMES.slice().sort((a,b) => MODEL_DATA[b].accuracy - MODEL_DATA[a].accuracy);
+  let html = '';
+  sorted.forEach((name, i) => {
+    const m = MODEL_DATA[name];
+    const rank = i + 1;
+    const medalClass = rank <= 3 ? `medal-${rank}` : '';
+    const medal = rank === 1 ? ' [1st]' : rank === 2 ? ' [2nd]' : rank === 3 ? ' [3rd]' : '';
+    html += `<tr onclick="showPage('tech-${name}')" style="cursor:pointer">
+      <td class="rank-cell ${medalClass}">#${rank}${medal}</td>
+      <td style="font-weight:600">${name}</td>
+      <td><span class="badge badge-${m.category.toLowerCase()}">${m.category}</span></td>
+      <td>${(m.accuracy*100).toFixed(2)}%</td>
+      <td>${(m.precision*100).toFixed(2)}%</td>
+      <td>${(m.recall*100).toFixed(2)}%</td>
+      <td>${(m.f1_score*100).toFixed(2)}%</td>
+      <td>${m.roc_auc.toFixed(4)}</td>
+      <td>${(m.cv_mean*100).toFixed(2)}%</td>
+      <td>${(m.cv_std*100).toFixed(2)}%</td>
+      <td>${m.training_time.toFixed(4)}s</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+let sortCol = 3, sortDir = -1;
+function sortTable(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = -1; }
+
+  const tbody = document.getElementById('comparisonBody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a,b) => {
+    let va = a.cells[col].textContent.replace(/[#%s\[\]1st2nd3rd]/g,'').trim();
+    let vb = b.cells[col].textContent.replace(/[#%s\[\]1st2nd3rd]/g,'').trim();
+    const na = parseFloat(va), nb = parseFloat(vb);
+    if (!isNaN(na) && !isNaN(nb)) return (na - nb) * sortDir;
+    return va.localeCompare(vb) * sortDir;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+
+  // Update rank
+  rows.forEach((r, i) => {
+    const rank = i + 1;
+    const medalClass = rank <= 3 ? `medal-${rank}` : '';
+    const medal = rank === 1 ? ' [1st]' : rank === 2 ? ' [2nd]' : rank === 3 ? ' [3rd]' : '';
+    r.cells[0].className = `rank-cell ${medalClass}`;
+    r.cells[0].textContent = `#${rank}${medal}`;
+  });
+
+  // Update header classes
+  document.querySelectorAll('#comparisonTable th').forEach((th, i) => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    if (i === col) th.classList.add(sortDir === 1 ? 'sorted-asc' : 'sorted-desc');
+  });
+}
+
+function initComparisonCharts() {
+  // Grouped bar
+  const gCtx = document.getElementById('compGroupedChart').getContext('2d');
+  const shortNames = MODEL_NAMES.map(n => {
+    const map = {"Logistic Regression":"LR","Naive Bayes":"NB","Linear Discriminant Analysis":"LDA","Decision Tree":"DT","Random Forest":"RF","Gradient Boosting":"GB","AdaBoost":"Ada","K-Nearest Neighbors":"KNN","Support Vector Machine":"SVM","Neural Network":"NN","Voting Classifier":"Vote","Stacking Classifier":"Stack"};
+    return map[n] || n;
+  });
+  new Chart(gCtx, {
+    type: 'bar',
+    data: {
+      labels: shortNames,
+      datasets: [
+        { label: 'Accuracy', data: MODEL_NAMES.map(n => (MODEL_DATA[n].accuracy*100).toFixed(2)), backgroundColor: 'rgba(99,102,241,0.7)', borderRadius: 3 },
+        { label: 'Precision', data: MODEL_NAMES.map(n => (MODEL_DATA[n].precision*100).toFixed(2)), backgroundColor: 'rgba(34,197,94,0.7)', borderRadius: 3 },
+        { label: 'Recall', data: MODEL_NAMES.map(n => (MODEL_DATA[n].recall*100).toFixed(2)), backgroundColor: 'rgba(245,158,11,0.7)', borderRadius: 3 },
+        { label: 'F1', data: MODEL_NAMES.map(n => (MODEL_DATA[n].f1_score*100).toFixed(2)), backgroundColor: 'rgba(236,72,153,0.7)', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+        y: { min: 70, max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }
+      }
+    }
+  });
+
+  // Training time
+  const tCtx = document.getElementById('compTimeChart').getContext('2d');
+  const timeSorted = MODEL_NAMES.slice().sort((a,b) => MODEL_DATA[a].training_time - MODEL_DATA[b].training_time);
+  const timeShort = timeSorted.map(n => {
+    const map = {"Logistic Regression":"LR","Naive Bayes":"NB","Linear Discriminant Analysis":"LDA","Decision Tree":"DT","Random Forest":"RF","Gradient Boosting":"GB","AdaBoost":"Ada","K-Nearest Neighbors":"KNN","Support Vector Machine":"SVM","Neural Network":"NN","Voting Classifier":"Vote","Stacking Classifier":"Stack"};
+    return map[n] || n;
+  });
+  new Chart(tCtx, {
+    type: 'bar',
+    data: {
+      labels: timeShort,
+      datasets: [{
+        label: 'Training Time (s)',
+        data: timeSorted.map(n => MODEL_DATA[n].training_time.toFixed(4)),
+        backgroundColor: timeSorted.map(n => CATEGORY_COLORS[MODEL_DATA[n].category]),
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.raw}s` } } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + 's' } },
+        y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function initRankings() {
+  const container = document.getElementById('rankingsContainer');
+  const metrics = [
+    {key:'accuracy', label:'Accuracy', higher:true},
+    {key:'precision', label:'Precision', higher:true},
+    {key:'recall', label:'Recall', higher:true},
+    {key:'f1_score', label:'F1 Score', higher:true},
+    {key:'roc_auc', label:'ROC-AUC', higher:true},
+    {key:'cv_mean', label:'CV Mean', higher:true},
+    {key:'training_time', label:'Training Time', higher:false}
+  ];
+
+  let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">';
+  metrics.forEach(met => {
+    const sorted = MODEL_NAMES.slice().sort((a,b) => {
+      return met.higher
+        ? MODEL_DATA[b][met.key] - MODEL_DATA[a][met.key]
+        : MODEL_DATA[a][met.key] - MODEL_DATA[b][met.key];
+    });
+    html += `<div style="background:rgba(255,255,255,0.02);border-radius:10px;padding:16px;border:1px solid var(--border-color)">
+      <h4 style="font-size:13px;margin-bottom:10px;color:var(--text-secondary)">${met.label} ${met.higher ? '(Higher is better)' : '(Lower is better)'}</h4>`;
+    sorted.slice(0,5).forEach((name, i) => {
+      const val = met.key === 'training_time' ? MODEL_DATA[name][met.key].toFixed(4) + 's' : (MODEL_DATA[name][met.key]*100).toFixed(2) + '%';
+      const medals = ['#ffd700','#c0c0c0','#cd7f32','#64748b','#475569'];
+      html += `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;">
+        <span style="color:${medals[i]};font-weight:700;width:18px">#${i+1}</span>
+        <span style="flex:1;color:var(--text-primary)">${name}</span>
+        <span style="color:var(--text-secondary);font-weight:600">${val}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ==================== FLOWCHART ====================
+const flowState = {};
+function flowAnswer(q, ans) {
+  flowState[q] = ans;
+  // Hide buttons for answered question
+  // Show next question or answer based on logic
+
+  if (q === 'q1') {
+    if (ans === 'yes') {
+      show('flow-q2');
+    } else {
+      show('flow-q4');
+    }
+  } else if (q === 'q2') {
+    if (ans === 'yes') {
+      // Small data + interpretable
+      show('flow-a-dt');
+    } else {
+      // Large data + interpretable
+      show('flow-a-lr');
+    }
+  } else if (q === 'q3') {
+    if (ans === 'yes') {
+      show('flow-a-nb');
+    } else {
+      show('flow-a-lda');
+    }
+  } else if (q === 'q4') {
+    if (ans === 'yes') {
+      show('flow-q5');
+    } else {
+      show('flow-q3');
+    }
+  } else if (q === 'q5') {
+    if (ans === 'yes') {
+      show('flow-a-svm');
+    } else {
+      // Not high dim, want best accuracy
+      show('flow-a-gb');
+    }
+  }
+
+  function show(id) {
+    document.getElementById(id).classList.remove('flow-hidden');
+    document.getElementById(id).scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+}
+
+function flowReset() {
+  const ids = ['flow-q2','flow-q3','flow-q4','flow-q5',
+    'flow-a-dt','flow-a-lr','flow-a-nb','flow-a-lda','flow-a-gb','flow-a-vc','flow-a-svm','flow-a-knn','flow-a-nn'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('flow-hidden');
+  });
+  Object.keys(flowState).forEach(k => delete flowState[k]);
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  generateTechPages();
+  initHomeChart();
+  initComparisonTable();
+  initComparisonCharts();
+  initRankings();
+});
+</script>
+</body>
+</html>

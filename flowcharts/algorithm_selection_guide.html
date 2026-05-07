@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithm Selection Guide - ML Classification</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+  }
+  .header {
+    background: linear-gradient(90deg, #1e40af, #3b82f6, #1e40af);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+  }
+  .header-icon { font-size: 2rem; }
+  .header-title { font-size: 1.5rem; font-weight: 700; }
+  .header-sub { font-size: 0.8rem; opacity: 0.75; margin-top: 2px; }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem; font-weight: 500;
+  }
+
+  .guide-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+  }
+
+  /* Reset button */
+  .reset-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.4);
+    color: #93c5fd;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 28px;
+    transition: background 0.2s;
+  }
+  .reset-btn:hover { background: rgba(59,130,246,0.3); }
+
+  /* Question node */
+  .q-node {
+    background: linear-gradient(135deg, #1e3a5f, #1d4ed8);
+    border: 2px solid #3b82f6;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 4px;
+    transition: all 0.3s;
+    display: none;
+  }
+  .q-node.active { display: block; animation: fadeIn 0.4s ease; }
+  .q-node.visited {
+    display: block;
+    opacity: 0.55;
+    background: linear-gradient(135deg, #0f2040, #1e3a8a);
+    border-color: #1e40af;
+  }
+  .q-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #93c5fd;
+    margin-bottom: 6px;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .q-hint {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 16px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-yes, .btn-no {
+    padding: 10px 28px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-yes {
+    background: linear-gradient(135deg, #065f46, #10b981);
+    color: #fff;
+    border: 1.5px solid #34d399;
+  }
+  .btn-no {
+    background: linear-gradient(135deg, #7c1d1d, #ef4444);
+    color: #fff;
+    border: 1.5px solid #f87171;
+  }
+  .btn-yes:hover, .btn-no:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+
+  /* Answer chosen label on visited nodes */
+  .chosen-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+  .badge-yes { background: rgba(16,185,129,0.2); border: 1px solid #10b981; color: #6ee7b7; }
+  .badge-no  { background: rgba(239,68,68,0.2);  border: 1px solid #ef4444; color: #fca5a5; }
+
+  /* Connector arrow */
+  .connector {
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(to bottom, #3b82f6, #475569);
+    margin: 0 auto;
+    position: relative;
+    display: none;
+  }
+  .connector.visible { display: block; animation: fadeIn 0.3s ease; }
+  .connector::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 9px solid #475569;
+  }
+
+  /* Result card */
+  .result-card {
+    display: none;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-top: 4px;
+    animation: fadeIn 0.5s ease;
+    position: relative;
+  }
+  .result-card.visible { display: block; }
+  .result-header {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+  .result-name {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .result-why {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    opacity: 0.9;
+    margin-bottom: 14px;
+  }
+  .result-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .result-lr   { background: linear-gradient(135deg, #1d3e8a, #2563eb); border: 2px solid #60a5fa; }
+  .result-nb   { background: linear-gradient(135deg, #134e4a, #0d9488); border: 2px solid #2dd4bf; }
+  .result-lda  { background: linear-gradient(135deg, #1e3a5f, #0284c7); border: 2px solid #38bdf8; }
+  .result-dt   { background: linear-gradient(135deg, #3b1f0a, #b45309); border: 2px solid #fbbf24; }
+  .result-rf   { background: linear-gradient(135deg, #065f46, #059669); border: 2px solid #34d399; }
+  .result-gb   { background: linear-gradient(135deg, #7c1d1d, #dc2626); border: 2px solid #f87171; }
+  .result-ada  { background: linear-gradient(135deg, #7c1d1d, #b91c1c); border: 2px solid #fca5a5; }
+  .result-knn  { background: linear-gradient(135deg, #3b0764, #7c3aed); border: 2px solid #a78bfa; }
+  .result-svm  { background: linear-gradient(135deg, #1c1917, #44403c); border: 2px solid #a8a29e; }
+  .result-nn   { background: linear-gradient(135deg, #0c1445, #1e40af); border: 2px solid #818cf8; }
+  .result-vote { background: linear-gradient(135deg, #0f2e2e, #0f766e); border: 2px solid #2dd4bf; }
+  .result-stack { background: linear-gradient(135deg, #2d0f5e, #6d28d9); border: 2px solid #c084fc; }
+
+  /* Path breadcrumb */
+  .breadcrumb {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .breadcrumb.visible { display: block; }
+  .breadcrumb span { color: #93c5fd; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="header-icon">🧭</span>
+  <div>
+    <div class="header-title">Algorithm Selection Guide</div>
+    <div class="header-sub">Answer Yes/No questions to find your best classifier</div>
+  </div>
+  <span class="header-badge">Interactive</span>
+</div>
+
+<div class="guide-container">
+
+  <button class="reset-btn" onclick="reset()">
+    &#8635; Start Over
+  </button>
+
+  <div class="breadcrumb" id="breadcrumb">Path: <span id="path-text"></span></div>
+
+  <!-- Q1 -->
+  <div class="q-node active" id="q1" data-id="1">
+    <div class="q-label">Question 1</div>
+    <div class="q-text">Is interpretability / explainability a top requirement?</div>
+    <div class="q-hint">e.g., stakeholders need to understand every prediction, regulatory constraints, audit trails</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(1,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(1,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c1"></div>
+
+  <!-- Q2 — branch from Q1=Yes -->
+  <div class="q-node" id="q2" data-id="2">
+    <div class="q-label">Question 2</div>
+    <div class="q-text">Does your data have mostly linear relationships between features and the target?</div>
+    <div class="q-hint">e.g., features roughly scale proportionally with the outcome</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(2,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(2,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c2"></div>
+
+  <!-- Q3 — branch from Q1=Yes, Q2=Yes -->
+  <div class="q-node" id="q3" data-id="3">
+    <div class="q-label">Question 3</div>
+    <div class="q-text">Do you have more than ~1,000 training samples?</div>
+    <div class="q-hint">Small datasets can suffer from high variance with complex models</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(3,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(3,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c3"></div>
+
+  <!-- Q4 — branch from Q1=No -->
+  <div class="q-node" id="q4" data-id="4">
+    <div class="q-label">Question 2</div>
+    <div class="q-text">Is maximizing predictive accuracy the primary goal?</div>
+    <div class="q-hint">You prioritize performance metrics over simplicity or speed</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(4,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(4,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c4"></div>
+
+  <!-- Q5 — branch from Q1=No, Q4=Yes -->
+  <div class="q-node" id="q5" data-id="5">
+    <div class="q-label">Question 3</div>
+    <div class="q-text">Is your dataset large (10K+ samples) and you want best-in-class single model performance?</div>
+    <div class="q-hint">Gradient boosting excels on tabular data; neural networks scale with massive data</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(5,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(5,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c5"></div>
+
+  <!-- Q6 — branch from Q1=No, Q4=Yes, Q5=No -->
+  <div class="q-node" id="q6" data-id="6">
+    <div class="q-label">Question 4</div>
+    <div class="q-text">Are you combining multiple diverse models to squeeze out extra performance?</div>
+    <div class="q-hint">Ensemble methods like stacking and voting often beat individual models</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(6,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(6,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c6"></div>
+
+  <!-- Q7 — branch from Q1=No, Q4=No (fast/simple) -->
+  <div class="q-node" id="q7" data-id="7">
+    <div class="q-label">Question 3</div>
+    <div class="q-text">Is fast inference speed critical (real-time or resource-constrained environment)?</div>
+    <div class="q-hint">e.g., embedded systems, mobile devices, sub-millisecond response needed</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(7,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(7,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c7"></div>
+
+  <!-- Q8 — branch from Q1=No, Q4=No, Q7=No -->
+  <div class="q-node" id="q8" data-id="8">
+    <div class="q-label">Question 4</div>
+    <div class="q-text">Is your data high-dimensional (many features) or are features linearly separable?</div>
+    <div class="q-hint">e.g., text features, gene expression data, many engineered features</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(8,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(8,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c8"></div>
+
+  <!-- Q6b — branch from Q1=No, Q4=Yes, Q5=Yes (large data) -->
+  <div class="q-node" id="q9" data-id="9">
+    <div class="q-label">Question 4</div>
+    <div class="q-text">Do you have structured/tabular data (not images or raw text)?</div>
+    <div class="q-hint">Gradient boosting dominates tabular; neural networks excel at unstructured data</div>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answer(9,'yes')">✓ Yes</button>
+      <button class="btn-no"  onclick="answer(9,'no')">✗ No</button>
+    </div>
+  </div>
+  <div class="connector" id="c9"></div>
+
+  <!-- Results -->
+  <div class="result-card result-lr" id="r-lr">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Logistic Regression</div>
+    <div class="result-why">Best choice when interpretability matters and data has linear structure. Coefficients directly show feature importance and direction. Scales well, fast to train and predict, easy to regularize (L1/L2). Calibrated probabilities out of the box.</div>
+    <div class="result-tags">
+      <span class="tag">Interpretable</span><span class="tag">Linear</span>
+      <span class="tag">Fast Training</span><span class="tag">Calibrated Probs</span>
+    </div>
+  </div>
+
+  <div class="result-card result-dt" id="r-dt">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Decision Tree</div>
+    <div class="result-why">Best when interpretability is critical and data has non-linear structure. Decision trees produce human-readable rules (if-then branches). Works well for small datasets. Watch for overfitting — use max_depth pruning. Feature importance is built-in.</div>
+    <div class="result-tags">
+      <span class="tag">Interpretable</span><span class="tag">Non-Linear</span>
+      <span class="tag">Rule-Based</span><span class="tag">Small Data OK</span>
+    </div>
+  </div>
+
+  <div class="result-card result-lda" id="r-lda">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Linear Discriminant Analysis</div>
+    <div class="result-why">Ideal when interpretability and linearity both apply but the dataset is small. LDA assumes Gaussian class distributions and finds the linear projection that maximally separates classes. Provides a compact, interpretable model with built-in dimensionality reduction.</div>
+    <div class="result-tags">
+      <span class="tag">Interpretable</span><span class="tag">Linear</span>
+      <span class="tag">Small Data</span><span class="tag">Dim Reduction</span>
+    </div>
+  </div>
+
+  <div class="result-card result-gb" id="r-gb">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Gradient Boosting (XGBoost / LightGBM)</div>
+    <div class="result-why">State-of-the-art for tabular data when accuracy is the priority. Sequentially fits trees to residuals, handles mixed feature types, automatically captures non-linearity and interactions. Wins most Kaggle tabular competitions. Use early stopping to avoid overfitting.</div>
+    <div class="result-tags">
+      <span class="tag">High Accuracy</span><span class="tag">Tabular Data</span>
+      <span class="tag">Feature Importance</span><span class="tag">Production-Ready</span>
+    </div>
+  </div>
+
+  <div class="result-card result-nn" id="r-nn">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Neural Network (MLP)</div>
+    <div class="result-why">Best for large-scale datasets with complex patterns or unstructured inputs. Learns hierarchical representations automatically. Scales with data volume. Requires more tuning (architecture, learning rate, regularization) but delivers exceptional accuracy on the right problems.</div>
+    <div class="result-tags">
+      <span class="tag">High Accuracy</span><span class="tag">Scales with Data</span>
+      <span class="tag">Complex Patterns</span><span class="tag">GPU Friendly</span>
+    </div>
+  </div>
+
+  <div class="result-card result-stack" id="r-stack">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Stacking Classifier</div>
+    <div class="result-why">When squeezing every bit of performance matters. Trains diverse base models (e.g., LR + RF + SVM + GBM) and a meta-learner on their out-of-fold predictions. The meta-learner learns when each base model is correct. Often best on leaderboards. Expensive to train and maintain.</div>
+    <div class="result-tags">
+      <span class="tag">Best Accuracy</span><span class="tag">Meta-Learning</span>
+      <span class="tag">Diverse Models</span><span class="tag">OOF Stacking</span>
+    </div>
+  </div>
+
+  <div class="result-card result-vote" id="r-vote">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Voting Classifier</div>
+    <div class="result-why">A simpler ensemble that combines diverse models without a meta-learner. Use soft voting (average probabilities) for best results. Reduces variance by averaging out individual model errors. Easier to implement and maintain than stacking. Good accuracy boost with modest complexity.</div>
+    <div class="result-tags">
+      <span class="tag">Ensemble</span><span class="tag">Simple Setup</span>
+      <span class="tag">Variance Reduction</span><span class="tag">Soft Voting</span>
+    </div>
+  </div>
+
+  <div class="result-card result-nb" id="r-nb">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Naive Bayes</div>
+    <div class="result-why">Excellent for fast inference on text classification or when you have very little training data. Extremely fast to train and predict. Works well when features are conditionally independent (or close to it). Great baseline for NLP tasks and streaming classification.</div>
+    <div class="result-tags">
+      <span class="tag">Very Fast</span><span class="tag">Text Data</span>
+      <span class="tag">Low Memory</span><span class="tag">Streaming OK</span>
+    </div>
+  </div>
+
+  <div class="result-card result-svm" id="r-svm">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Support Vector Machine</div>
+    <div class="result-why">Strong performer for high-dimensional data with clear margins between classes. The kernel trick allows non-linear separation without explicit feature engineering. Effective in text classification, bioinformatics. Scale features first. Use RBF kernel for non-linear data.</div>
+    <div class="result-tags">
+      <span class="tag">High-Dimensional</span><span class="tag">Kernel Trick</span>
+      <span class="tag">Max-Margin</span><span class="tag">Text Friendly</span>
+    </div>
+  </div>
+
+  <div class="result-card result-rf" id="r-rf">
+    <div class="result-header">Recommended Algorithm</div>
+    <div class="result-name">Random Forest</div>
+    <div class="result-why">Robust general-purpose classifier. Bagging of decision trees reduces variance dramatically. Handles missing values, mixed types, and non-linear interactions. Built-in feature importance. Less prone to overfitting than a single tree. Good default choice when no specific constraints apply.</div>
+    <div class="result-tags">
+      <span class="tag">Robust</span><span class="tag">Non-Linear</span>
+      <span class="tag">Feature Importance</span><span class="tag">Low Tuning</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Decision tree paths:
+  // Q1=Yes → Q2
+  //   Q2=Yes → Q3
+  //     Q3=Yes → result: Logistic Regression
+  //     Q3=No  → result: LDA
+  //   Q2=No → result: Decision Tree
+  // Q1=No → Q4
+  //   Q4=Yes → Q5
+  //     Q5=Yes → Q9
+  //       Q9=Yes → result: Gradient Boosting
+  //       Q9=No  → result: Neural Network
+  //     Q5=No → Q6
+  //       Q6=Yes → result: Stacking
+  //       Q6=No  → result: Voting
+  //   Q4=No → Q7
+  //     Q7=Yes → result: Naive Bayes
+  //     Q7=No → Q8
+  //       Q8=Yes → result: SVM
+  //       Q8=No  → result: Random Forest
+
+  const state = { answers: {}, currentQ: 1, path: [] };
+
+  function answer(qId, choice) {
+    const node = document.getElementById('q' + qId);
+    state.answers[qId] = choice;
+    state.path.push({ q: qId, a: choice });
+
+    // Mark as visited
+    node.classList.remove('active');
+    node.classList.add('visited');
+    // Show badge
+    const badge = document.createElement('div');
+    badge.className = 'chosen-badge ' + (choice === 'yes' ? 'badge-yes' : 'badge-no');
+    badge.textContent = choice === 'yes' ? '✓ Yes' : '✗ No';
+    node.appendChild(badge);
+
+    // Hide buttons
+    node.querySelector('.btn-row').style.display = 'none';
+
+    // Update breadcrumb
+    updateBreadcrumb();
+
+    // Determine next step
+    const next = getNext(qId, choice);
+    const connector = document.getElementById('c' + qId);
+    if (connector) connector.classList.add('visible');
+
+    setTimeout(() => {
+      if (typeof next === 'string') {
+        // Show result
+        showResult(next);
+      } else {
+        // Show next question
+        const nextNode = document.getElementById('q' + next);
+        nextNode.classList.add('active');
+      }
+    }, 300);
+  }
+
+  function getNext(qId, choice) {
+    if (qId === 1) return choice === 'yes' ? 2 : 4;
+    if (qId === 2) return choice === 'yes' ? 3 : 'r-dt';
+    if (qId === 3) return choice === 'yes' ? 'r-lr' : 'r-lda';
+    if (qId === 4) return choice === 'yes' ? 5 : 7;
+    if (qId === 5) return choice === 'yes' ? 9 : 6;
+    if (qId === 6) return choice === 'yes' ? 'r-stack' : 'r-vote';
+    if (qId === 7) return choice === 'yes' ? 'r-nb' : 8;
+    if (qId === 8) return choice === 'yes' ? 'r-svm' : 'r-rf';
+    if (qId === 9) return choice === 'yes' ? 'r-gb' : 'r-nn';
+    return 'r-rf';
+  }
+
+  function showResult(resultId) {
+    const card = document.getElementById(resultId);
+    card.classList.add('visible');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function updateBreadcrumb() {
+    const bc = document.getElementById('breadcrumb');
+    const pt = document.getElementById('path-text');
+    bc.classList.add('visible');
+    const parts = state.path.map(p => `Q${p.q}: ${p.a}`);
+    pt.textContent = parts.join(' → ');
+  }
+
+  function reset() {
+    // Reset state
+    state.answers = {};
+    state.currentQ = 1;
+    state.path = [];
+
+    // Reset all question nodes
+    const allQ = document.querySelectorAll('.q-node');
+    allQ.forEach(n => {
+      n.classList.remove('active', 'visited');
+      const badge = n.querySelector('.chosen-badge');
+      if (badge) badge.remove();
+      const btnRow = n.querySelector('.btn-row');
+      if (btnRow) btnRow.style.display = '';
+    });
+    document.getElementById('q1').classList.add('active');
+
+    // Reset connectors
+    document.querySelectorAll('.connector').forEach(c => c.classList.remove('visible'));
+
+    // Reset results
+    document.querySelectorAll('.result-card').forEach(r => r.classList.remove('visible'));
+
+    // Reset breadcrumb
+    document.getElementById('breadcrumb').classList.remove('visible');
+    document.getElementById('path-text').textContent = '';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

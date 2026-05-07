@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Network - Flowchart</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+  }
+  .header {
+    background: linear-gradient(90deg, #1e40af, #3b82f6, #1e40af);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+  }
+  .header-icon { font-size: 2rem; }
+  .header-title { font-size: 1.5rem; font-weight: 700; }
+  .header-category {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem; font-weight: 500;
+  }
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+  .node {
+    position: relative;
+    width: 300px;
+    padding: 16px 22px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 1;
+  }
+  .node.visible { animation: fadeUp 0.5s forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .node:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+  .node-input  { background: linear-gradient(135deg, #1d4ed8, #3b82f6); border: 2px solid #60a5fa; }
+  .node-process { background: linear-gradient(135deg, #065f46, #10b981); border: 2px solid #34d399; }
+  .node-decision { background: linear-gradient(135deg, #92400e, #f59e0b); border: 2px solid #fbbf24; }
+  .node-output { background: linear-gradient(135deg, #5b21b6, #8b5cf6); border: 2px solid #a78bfa; }
+  .node-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-bottom: 4px; }
+  .node-title { font-size: 1rem; font-weight: 700; }
+  .node-subtitle { font-size: 0.8rem; opacity: 0.85; margin-top: 3px; }
+  .arrow {
+    width: 2px; height: 36px;
+    background: linear-gradient(to bottom, #475569, #94a3b8);
+    position: relative; opacity: 0; transition: opacity 0.4s;
+  }
+  .arrow.visible { opacity: 1; }
+  .arrow::after {
+    content: ''; position: absolute; bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent; border-right: 7px solid transparent;
+    border-top: 10px solid #94a3b8;
+  }
+  .tooltip {
+    visibility: hidden; opacity: 0;
+    background: #1e293b; border: 1px solid #334155;
+    color: #e2e8f0; font-size: 0.82rem; line-height: 1.5;
+    border-radius: 8px; padding: 10px 14px;
+    position: absolute; left: calc(100% + 16px); top: 50%;
+    transform: translateY(-50%); width: 240px; text-align: left;
+    transition: opacity 0.25s; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5); pointer-events: none;
+  }
+  .tooltip::before {
+    content: ''; position: absolute; right: 100%; top: 50%;
+    transform: translateY(-50%);
+    border-right: 8px solid #334155;
+    border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  }
+  .node:hover .tooltip { visibility: visible; opacity: 1; }
+
+  /* Neuron dots visualization */
+  .neurons {
+    display: flex; justify-content: center; gap: 5px;
+    margin-top: 6px; flex-wrap: wrap;
+  }
+  .neuron {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    display: inline-block;
+  }
+
+  .legend { display: flex; gap: 20px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+  .step-counter {
+    position: absolute; top: -10px; right: -10px;
+    background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%; width: 24px; height: 24px;
+    font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .arch-badge {
+    display: inline-block;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    margin-top: 4px;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="header-icon">🧠</span>
+  <div>
+    <div class="header-title">Neural Network (MLP)</div>
+    <div style="font-size:0.8rem;opacity:0.75;">Multi-Layer Perceptron — 4 layers, Binary Classification</div>
+  </div>
+  <span class="header-category">Deep Learning</span>
+</div>
+
+<div class="container">
+
+  <div class="node node-input" id="n0">
+    <span class="step-counter">1</span>
+    <div class="node-label">Input Layer</div>
+    <div class="node-title">Input Layer — 13 Features</div>
+    <div class="node-subtitle">x ∈ ℝ¹³ (Heart Disease features)</div>
+    <div class="neurons">
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span>
+    </div>
+    <div class="tooltip">13 input neurons, one per feature (age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal). Features are standardized before input.</div>
+  </div>
+  <div class="arrow" id="a0"></div>
+
+  <div class="node node-process" id="n1">
+    <span class="step-counter">2</span>
+    <div class="node-label">Hidden Layer 1</div>
+    <div class="node-title">Dense — 64 neurons — ReLU</div>
+    <div class="node-subtitle">h¹ = ReLU(W¹x + b¹)</div>
+    <div class="neurons">
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span><span class="neuron"></span>
+      <span style="font-size:0.65rem;opacity:0.6">×64</span>
+    </div>
+    <div class="tooltip">First hidden layer: 64 neurons with ReLU activation (max(0,x)). ReLU avoids vanishing gradient. Learns low-level feature combinations. Parameters: 13×64 + 64 = 896.</div>
+  </div>
+  <div class="arrow" id="a1"></div>
+
+  <div class="node node-process" id="n2">
+    <span class="step-counter">3</span>
+    <div class="node-label">Hidden Layer 2</div>
+    <div class="node-title">Dense — 32 neurons — ReLU</div>
+    <div class="node-subtitle">h² = ReLU(W²h¹ + b²)</div>
+    <div class="neurons">
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span style="font-size:0.65rem;opacity:0.6">×32</span>
+    </div>
+    <div class="tooltip">Second hidden layer: 32 neurons. Network width decreases — acts as bottleneck forcing higher-level representations. Parameters: 64×32 + 32 = 2,080. Often followed by BatchNorm or Dropout.</div>
+  </div>
+  <div class="arrow" id="a2"></div>
+
+  <div class="node node-process" id="n3">
+    <span class="step-counter">4</span>
+    <div class="node-label">Hidden Layer 3</div>
+    <div class="node-title">Dense — 16 neurons — ReLU</div>
+    <div class="node-subtitle">h³ = ReLU(W³h² + b³)</div>
+    <div class="neurons">
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span class="neuron"></span><span class="neuron"></span><span class="neuron"></span>
+      <span style="font-size:0.65rem;opacity:0.6">×16</span>
+    </div>
+    <div class="tooltip">Third hidden layer: 16 neurons. Final compression before output. Learns abstract high-level features. Parameters: 32×16 + 16 = 528. Architecture: 13→64→32→16→1.</div>
+  </div>
+  <div class="arrow" id="a3"></div>
+
+  <div class="node node-decision" id="n4">
+    <span class="step-counter">5</span>
+    <div class="node-label">Output Layer</div>
+    <div class="node-title">Output — 1 neuron — Sigmoid</div>
+    <div class="node-subtitle">ŷ = σ(W⁴h³ + b⁴) ∈ (0,1)</div>
+    <div class="neurons"><span class="neuron" style="width:14px;height:14px;background:rgba(255,255,255,0.8)"></span></div>
+    <div class="tooltip">Single output neuron with sigmoid activation for binary classification. Loss: Binary Cross-Entropy. Optimizer: Adam (lr=0.001). Trained via backpropagation for ~100 epochs.</div>
+  </div>
+  <div class="arrow" id="a4"></div>
+
+  <div class="node node-output" id="n5">
+    <span class="step-counter">6</span>
+    <div class="node-label">Prediction</div>
+    <div class="node-title">Final Class Prediction</div>
+    <div class="node-subtitle">ŷ ≥ 0.5 → Disease, else No Disease</div>
+    <div class="tooltip">Apply 0.5 threshold to sigmoid output. Backpropagation computes gradients via chain rule and updates all weights using Adam optimizer. Total parameters: ~4,000 for this architecture.</div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>Input</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Hidden Layers</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Output Layer</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>Prediction</div>
+  </div>
+</div>
+
+<script>
+  const nodes = document.querySelectorAll('.node');
+  const arrows = document.querySelectorAll('.arrow');
+  nodes.forEach((node, i) => {
+    setTimeout(() => {
+      node.classList.add('visible');
+      if (arrows[i]) setTimeout(() => arrows[i].classList.add('visible'), 300);
+    }, 200 + i * 450);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voting Classifier - Flowchart</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+  }
+  .header {
+    background: linear-gradient(90deg, #1e40af, #3b82f6, #1e40af);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+  }
+  .header-icon { font-size: 2rem; }
+  .header-title { font-size: 1.5rem; font-weight: 700; }
+  .header-category {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem; font-weight: 500;
+  }
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 0;
+  }
+  .node {
+    position: relative;
+    width: 300px;
+    padding: 16px 22px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 1;
+  }
+  .node.visible { animation: fadeUp 0.5s forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .node:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+  .node-input  { background: linear-gradient(135deg, #1d4ed8, #3b82f6); border: 2px solid #60a5fa; }
+  .node-process { background: linear-gradient(135deg, #065f46, #10b981); border: 2px solid #34d399; }
+  .node-decision { background: linear-gradient(135deg, #92400e, #f59e0b); border: 2px solid #fbbf24; }
+  .node-output { background: linear-gradient(135deg, #5b21b6, #8b5cf6); border: 2px solid #a78bfa; }
+  .node-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-bottom: 4px; }
+  .node-title { font-size: 1rem; font-weight: 700; }
+  .node-subtitle { font-size: 0.8rem; opacity: 0.85; margin-top: 3px; }
+  .arrow {
+    width: 2px; height: 36px;
+    background: linear-gradient(to bottom, #475569, #94a3b8);
+    position: relative; opacity: 0; transition: opacity 0.4s;
+  }
+  .arrow.visible { opacity: 1; }
+  .arrow::after {
+    content: ''; position: absolute; bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent; border-right: 7px solid transparent;
+    border-top: 10px solid #94a3b8;
+  }
+  .tooltip {
+    visibility: hidden; opacity: 0;
+    background: #1e293b; border: 1px solid #334155;
+    color: #e2e8f0; font-size: 0.82rem; line-height: 1.5;
+    border-radius: 8px; padding: 10px 14px;
+    position: absolute; left: calc(100% + 16px); top: 50%;
+    transform: translateY(-50%); width: 230px; text-align: left;
+    transition: opacity 0.25s; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5); pointer-events: none;
+  }
+  .tooltip::before {
+    content: ''; position: absolute; right: 100%; top: 50%;
+    transform: translateY(-50%);
+    border-right: 8px solid #334155;
+    border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  }
+  .node:hover .tooltip { visibility: visible; opacity: 1; }
+
+  /* model grid */
+  .model-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    width: 340px;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .model-grid.visible { opacity: 1; }
+  .model-card {
+    padding: 8px 4px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: 1.5px solid;
+    cursor: default;
+    position: relative;
+  }
+  .model-card .tt {
+    visibility: hidden; opacity: 0;
+    background: #1e293b; border: 1px solid #334155;
+    color: #e2e8f0; font-size: 0.75rem; line-height: 1.4;
+    border-radius: 6px; padding: 8px 10px;
+    position: absolute; left: 50%; top: calc(100% + 6px);
+    transform: translateX(-50%); width: 160px; text-align: left;
+    transition: opacity 0.2s; z-index: 200;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5); pointer-events: none;
+  }
+  .model-card:hover .tt { visibility: visible; opacity: 1; }
+  .mc-lr { background: rgba(59,130,246,0.2); border-color: #3b82f6; }
+  .mc-rf { background: rgba(16,185,129,0.2); border-color: #10b981; }
+  .mc-svm { background: rgba(245,158,11,0.2); border-color: #f59e0b; }
+  .mc-gb { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+  .mc-knn { background: rgba(139,92,246,0.2); border-color: #8b5cf6; }
+
+  .legend { display: flex; gap: 20px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+  .step-counter {
+    position: absolute; top: -10px; right: -10px;
+    background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%; width: 24px; height: 24px;
+    font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="header-icon">🗳️</span>
+  <div>
+    <div class="header-title">Voting Classifier</div>
+    <div style="font-size:0.8rem;opacity:0.75;">Hard/Soft Voting — Parallel Ensemble</div>
+  </div>
+  <span class="header-category">Meta-Ensemble</span>
+</div>
+
+<div class="container">
+
+  <div class="node node-input" id="n0">
+    <span class="step-counter">1</span>
+    <div class="node-label">Input</div>
+    <div class="node-title">Input Data</div>
+    <div class="node-subtitle">X_test, trained base models</div>
+    <div class="tooltip">All base models are trained independently on the same training data. At inference, the same test sample is passed to all models simultaneously — no sequential dependency.</div>
+  </div>
+  <div class="arrow" id="a0"></div>
+
+  <div class="model-grid" id="mg0">
+    <div class="model-card mc-lr">📈 LR<div class="tt">Logistic Regression: fast, interpretable, good linear baseline.</div></div>
+    <div class="model-card mc-rf">🌲 RF<div class="tt">Random Forest: handles non-linearity, provides feature importances.</div></div>
+    <div class="model-card mc-svm">✂️ SVM<div class="tt">Support Vector Machine: max-margin classifier, effective in high-dim space.</div></div>
+    <div class="model-card mc-gb">⚡ GB<div class="tt">Gradient Boosting: strong boosting ensemble, handles complex patterns.</div></div>
+    <div class="model-card mc-knn">📍 KNN<div class="tt">K-Nearest Neighbors: instance-based, captures local patterns.</div></div>
+  </div>
+  <div class="arrow" id="a1"></div>
+
+  <div class="node node-process" id="n1">
+    <span class="step-counter">3</span>
+    <div class="node-label">Predictions</div>
+    <div class="node-title">5 Individual Predictions</div>
+    <div class="node-subtitle">ŷ_LR, ŷ_RF, ŷ_SVM, ŷ_GB, ŷ_KNN</div>
+    <div class="tooltip">Hard voting: each model outputs a class label (0 or 1). Soft voting: each model outputs class probabilities — probabilities are averaged before argmax. Soft voting usually better.</div>
+  </div>
+  <div class="arrow" id="a2"></div>
+
+  <div class="node node-decision" id="n2">
+    <span class="step-counter">4</span>
+    <div class="node-label">Aggregation</div>
+    <div class="node-title">Aggregate Vote</div>
+    <div class="node-subtitle">Hard: mode({ŷ₁..ŷ₅})  |  Soft: argmax(mean P)</div>
+    <div class="tooltip">Hard voting: majority class wins (e.g., 3 predict 1, 2 predict 0 → final = 1). Soft voting: average predicted probabilities across all models, then apply argmax. Soft voting is often preferred as it uses more information.</div>
+  </div>
+  <div class="arrow" id="a3"></div>
+
+  <div class="node node-output" id="n3">
+    <span class="step-counter">5</span>
+    <div class="node-label">Output</div>
+    <div class="node-title">Final Ensemble Prediction</div>
+    <div class="node-subtitle">ŷ_final ∈ {0, 1}</div>
+    <div class="tooltip">Voting reduces variance by combining diverse models. Works best when base models are diverse (different types, different errors). Can also assign weights to better-performing models.</div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>Input</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Processing</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Decision</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>Output</div>
+  </div>
+</div>
+
+<script>
+  const nodes = document.querySelectorAll('.node');
+  const arrows = document.querySelectorAll('.arrow');
+  const mg0 = document.getElementById('mg0');
+
+  const seq = [
+    { el: nodes[0], d: 200 },
+    { el: arrows[0], d: 600 },
+    { el: mg0, d: 800 },
+    { el: arrows[1], d: 1400 },
+    { el: nodes[1], d: 1600 },
+    { el: arrows[2], d: 2000 },
+    { el: nodes[2], d: 2200 },
+    { el: arrows[3], d: 2600 },
+    { el: nodes[3], d: 2800 },
+  ];
+  seq.forEach(({ el, d }) => setTimeout(() => el.classList.add('visible'), d));
+</script>
+</body>
+</html>

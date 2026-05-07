@@ -9,3 +9,4 @@ build/
 venv/
 *.log
 docs/superpowers/
+bash.exe.stackdump

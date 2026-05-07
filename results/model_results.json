@@ -1,0 +1,134 @@
+{
+  "Logistic Regression": {
+    "model": "Logistic Regression",
+    "accuracy": 0.8696,
+    "precision": 0.8621,
+    "recall": 0.9259,
+    "f1_score": 0.8929,
+    "roc_auc": 0.9376,
+    "cv_mean": 0.842,
+    "cv_std": 0.0384,
+    "training_time": 0.0381
+  },
+  "Naive Bayes": {
+    "model": "Naive Bayes",
+    "accuracy": 0.8478,
+    "precision": 0.8846,
+    "recall": 0.8519,
+    "f1_score": 0.8679,
+    "roc_auc": 0.922,
+    "cv_mean": 0.8419,
+    "cv_std": 0.0552,
+    "training_time": 0.0359
+  },
+  "Linear Discriminant Analysis": {
+    "model": "Linear Discriminant Analysis",
+    "accuracy": 0.8913,
+    "precision": 0.8667,
+    "recall": 0.963,
+    "f1_score": 0.9123,
+    "roc_auc": 0.9298,
+    "cv_mean": 0.8376,
+    "cv_std": 0.0337,
+    "training_time": 0.0321
+  },
+  "Decision Tree": {
+    "model": "Decision Tree",
+    "accuracy": 0.8696,
+    "precision": 0.8889,
+    "recall": 0.8889,
+    "f1_score": 0.8889,
+    "roc_auc": 0.8655,
+    "cv_mean": 0.7806,
+    "cv_std": 0.0573,
+    "training_time": 0.0304
+  },
+  "Random Forest": {
+    "model": "Random Forest",
+    "accuracy": 0.8478,
+    "precision": 0.8846,
+    "recall": 0.8519,
+    "f1_score": 0.8679,
+    "roc_auc": 0.9425,
+    "cv_mean": 0.811,
+    "cv_std": 0.0448,
+    "training_time": 0.7722
+  },
+  "Gradient Boosting": {
+    "model": "Gradient Boosting",
+    "accuracy": 0.8696,
+    "precision": 0.8889,
+    "recall": 0.8889,
+    "f1_score": 0.8889,
+    "roc_auc": 0.9493,
+    "cv_mean": 0.8287,
+    "cv_std": 0.0391,
+    "training_time": 1.3898
+  },
+  "AdaBoost": {
+    "model": "AdaBoost",
+    "accuracy": 0.8696,
+    "precision": 0.8621,
+    "recall": 0.9259,
+    "f1_score": 0.8929,
+    "roc_auc": 0.9435,
+    "cv_mean": 0.8025,
+    "cv_std": 0.0663,
+    "training_time": 0.9153
+  },
+  "K-Nearest Neighbors": {
+    "model": "K-Nearest Neighbors",
+    "accuracy": 0.8696,
+    "precision": 0.8889,
+    "recall": 0.8889,
+    "f1_score": 0.8889,
+    "roc_auc": 0.9552,
+    "cv_mean": 0.833,
+    "cv_std": 0.0398,
+    "training_time": 0.0441
+  },
+  "Support Vector Machine": {
+    "model": "Support Vector Machine",
+    "accuracy": 0.8478,
+    "precision": 0.9545,
+    "recall": 0.7778,
+    "f1_score": 0.8571,
+    "roc_auc": 0.9279,
+    "cv_mean": 0.776,
+    "cv_std": 0.0443,
+    "training_time": 0.0803
+  },
+  "Neural Network": {
+    "model": "Neural Network",
+    "accuracy": 0.7826,
+    "precision": 0.7576,
+    "recall": 0.9259,
+    "f1_score": 0.8333,
+    "roc_auc": 0.8499,
+    "cv_mean": 0.8068,
+    "cv_std": 0.0363,
+    "training_time": 0.2731
+  },
+  "Voting Classifier": {
+    "model": "Voting Classifier",
+    "accuracy": 0.8696,
+    "precision": 0.8889,
+    "recall": 0.8889,
+    "f1_score": 0.8889,
+    "roc_auc": 0.9532,
+    "cv_mean": 0.8507,
+    "cv_std": 0.033,
+    "training_time": 1.4107
+  },
+  "Stacking Classifier": {
+    "model": "Stacking Classifier",
+    "accuracy": 0.8478,
+    "precision": 0.8571,
+    "recall": 0.8889,
+    "f1_score": 0.8727,
+    "roc_auc": 0.9532,
+    "cv_mean": 0.8245,
+    "cv_std": 0.0394,
+    "training_time": 5.0222
+  }
+}
